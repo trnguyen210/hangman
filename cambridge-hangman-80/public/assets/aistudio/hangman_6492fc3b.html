@@ -1,0 +1,414 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hangman Vocabulary Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101b18;color:#f5f7f5;
+ font-family:Inter,sans-serif;
+ min-height:100vh;padding:24px;
+}
+.board{
+ max-width:1100px;margin:auto;padding:28px;
+ background:#17362e;
+ border:9px solid #795033;border-radius:10px;
+ box-shadow:0 15px 40px #0008,inset 0 0 35px #071b15;
+}
+header{text-align:center;padding:12px;border-bottom:1px solid #ffffff30}
+h1{font-size:34px;letter-spacing:5px;margin:5px;font-weight:800}
+.subtitle{color:#a9c1b5;font-size:13px;letter-spacing:2px}
+.stats{
+ display:flex;justify-content:center;gap:12px;
+ flex-wrap:wrap;margin:20px 0;
+}
+.stat{
+ background:#ffffff0c;border:1px solid #ffffff25;
+ border-radius:8px;padding:12px 20px;font-size:13px;
+}
+.stat strong{font-size:20px;display:block;margin-top:5px}
+.layout{display:grid;grid-template-columns:1fr 1.2fr;gap:25px}
+.panel{
+ background:#ffffff08;border:1px solid #ffffff20;
+ border-radius:12px;padding:20px;
+}
+.panel-title{font-size:12px;color:#9db7aa;letter-spacing:2px}
+.level-list{
+ display:grid;grid-template-columns:repeat(5,1fr);
+ gap:7px;margin-top:15px;
+}
+.level{
+ border:1px solid #ffffff30;background:#ffffff08;
+ color:white;border-radius:7px;padding:10px 2px;
+ font-size:12px;cursor:pointer;
+}
+.level.active{background:#d6eddf;color:#16392c;font-weight:800}
+.level.locked{opacity:.3;cursor:not-allowed}
+.level.done{border-color:#8acda0;color:#a6e4b5}
+.progress{
+ height:7px;background:#ffffff20;border-radius:20px;
+ overflow:hidden;margin-top:15px;
+}
+.progress-bar{height:100%;background:#9bd6aa;width:0;transition:.3s}
+.game{text-align:center}
+.level-name{font-size:12px;color:#a9c1b5;letter-spacing:2px}
+.category{font-size:14px;color:#d8e6d9;margin:15px}
+.hint{
+ color:#d8e5dc;font-size:15px;line-height:1.7;
+ min-height:50px;margin:15px auto;max-width:450px;
+}
+.example{font-size:13px;color:#9db7aa;font-style:italic}
+.word{
+ display:flex;justify-content:center;gap:7px;
+ flex-wrap:wrap;margin:30px 0;
+}
+.letter{
+ width:32px;height:43px;border-bottom:2px solid #e6eee7;
+ font-size:25px;font-weight:600;
+}
+svg{width:190px;height:210px}
+.drawing{
+ fill:none;stroke:#f4f6ed;stroke-width:4;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.keyboard{
+ display:grid;grid-template-columns:repeat(9,1fr);
+ gap:6px;margin:20px auto;max-width:520px;
+}
+.key{
+ padding:12px 2px;border:1px solid #ffffff35;
+ background:#ffffff0b;color:white;border-radius:6px;
+ font:600 13px Inter;cursor:pointer;
+}
+.key:hover:not(:disabled){background:#ffffff25}
+.key.correct{background:#397a53;border-color:#8acda0}
+.key.wrong{background:#884848;opacity:.5}
+.key:disabled{cursor:not-allowed}
+button,select{font-family:Inter}
+.action{
+ padding:11px 18px;border-radius:7px;
+ background:#d6eddf;color:#17362e;
+ font-weight:700;border:0;cursor:pointer;
+}
+.action.secondary{
+ background:transparent;color:white;border:1px solid #ffffff55;
+}
+.message{min-height:25px;font-size:14px;margin:15px}
+.success{color:#a5e6b6}
+.failure{color:#ffaaaa}
+.footer{
+ text-align:center;color:#829f91;font-size:11px;
+ margin-top:25px;letter-spacing:1px
+}
+@media(max-width:750px){
+ body{padding:8px}
+ .board{padding:14px;border-width:6px}
+ .layout{grid-template-columns:1fr}
+ .level-list{grid-template-columns:repeat(8,1fr)}
+ .keyboard{grid-template-columns:repeat(7,1fr)}
+}
+</style>
+</head>
+
+<body>
+<div class="board">
+
+<header>
+<h1>HANGMAN</h1>
+<div class="subtitle">ENGLISH VOCABULARY CHALLENGE</div>
+</header>
+
+<div class="stats">
+ <div class="stat">LEVEL<strong id="currentLevel">01 / 80</strong></div>
+ <div class="stat">SCORE<strong id="score">0</strong></div>
+ <div class="stat">COMPLETED<strong id="completed">0 / 4000</strong></div>
+ <div class="stat">STREAK<strong id="streak">0</strong></div>
+</div>
+
+<div class="layout">
+
+<section class="panel">
+ <div class="panel-title">LEVEL SELECTION</div>
+ <div style="margin-top:12px;font-size:14px">
+  Current stage: <strong id="stage">A2</strong>
+ </div>
+ <div class="progress"><div class="progress-bar" id="levelProgress"></div></div>
+ <div id="levelList" class="level-list"></div>
+ <p style="font-size:11px;color:#91a99d;margin-top:15px">
+  Complete all 50 words to unlock the next level.
+ </p>
+</section>
+
+<section class="panel game">
+ <div class="level-name" id="levelTitle">LEVEL 01 · A2</div>
+ <div class="category" id="category">FOOD · NOUN</div>
+
+ <svg viewBox="0 0 200 220">
+  <g class="drawing">
+   <path d="M20 200 H180 M45 200 V15 H135 V40 M45 15 L30 30"/>
+   <g id="person"></g>
+  </g>
+ </svg>
+
+ <div class="hint" id="hint">Guess the hidden English word.</div>
+ <div class="example" id="example"></div>
+ <div class="word" id="word"></div>
+ <div id="message" class="message">Choose a letter to begin.</div>
+ <div id="keyboard" class="keyboard"></div>
+
+ <button class="action secondary" onclick="restartWord()">RESTART WORD</button>
+ <button class="action" onclick="nextWord()">NEXT WORD →</button>
+</section>
+</div>
+
+<div class="footer">LEARN · THINK · SPELL · WIN</div>
+</div>
+
+<script>
+// LEVEL 1: 50 A2 ENGLISH VOCABULARY WORDS
+const A2 = [
+["adventure","Noun","A2","An exciting experience or journey.","Our adventure began in the mountains.","Travel"],
+["airport","Noun","A2","A place where aircraft take off and land.","We arrived at the airport early.","Travel"],
+["apartment","Noun","A2","A set of rooms where someone lives.","They rent a small apartment.","Home"],
+["appointment","Noun","A2","An arrangement to meet someone at a particular time.","I have a doctor's appointment.","Daily life"],
+["arrive","Verb","A2","To reach a place.","The train will arrive soon.","Travel"],
+["available","Adjective","A2","Able to be used or obtained.","Is this room available?","Daily life"],
+["bakery","Noun","A2","A shop where bread and cakes are made or sold.","She works at a bakery.","Food"],
+["believe","Verb","A2","To think that something is true.","I believe your story.","Daily life"],
+["borrow","Verb","A2","To use something belonging to someone else temporarily.","Can I borrow your pen?","School"],
+["careful","Adjective","A2","Giving attention to avoid mistakes or danger.","Be careful when crossing the road.","Personality"],
+["celebrate","Verb","A2","To do something enjoyable because of a special occasion.","We celebrate her birthday.","Daily life"],
+["comfortable","Adjective","A2","Making you feel relaxed and physically comfortable.","This chair is very comfortable.","Home"],
+["communicate","Verb","A2","To share information, ideas or feelings.","We communicate by email.","Technology"],
+["competition","Noun","A2","An event where people try to win.","She entered a singing competition.","Sports"],
+["continue","Verb","A2","To keep doing something without stopping.","Please continue reading.","Education"],
+["culture","Noun","A2","The ideas, customs and traditions of a society.","I enjoy learning about different cultures.","Society"],
+["customer","Noun","A2","A person who buys goods or services.","The customer ordered coffee.","Shopping"],
+["dangerous","Adjective","A2","Likely to cause harm or injury.","It is dangerous to swim here.","Nature"],
+["decision","Noun","A2","A choice that you make after thinking.","It was a difficult decision.","Daily life"],
+["delicious","Adjective","A2","Having a very pleasant taste.","The soup is delicious.","Food"],
+["department","Noun","A2","A section of an organisation or large shop.","She works in the sales department.","Work"],
+["describe","Verb","A2","To say what someone or something is like.","Can you describe the picture?","Education"],
+["difference","Noun","A2","A way in which two things are not the same.","What is the difference between them?","Education"],
+["disappear","Verb","A2","To stop being visible or to stop existing.","The sun disappeared behind the clouds.","Nature"],
+["education","Noun","A2","The process of teaching and learning.","Education is important for everyone.","School"],
+["environment","Noun","A2","The natural world and the conditions around us.","We should protect the environment.","Nature"],
+["experience","Noun","A2","Knowledge or skill gained by doing something.","It was a wonderful experience.","Daily life"],
+["explain","Verb","A2","To make something clear or easy to understand.","Please explain the answer.","School"],
+["famous","Adjective","A2","Known by many people.","Paris is famous for its museums.","Travel"],
+["favourite","Adjective","A2","Liked more than all the others.","Blue is my favourite colour.","Daily life"],
+["foreign","Adjective","A2","Belonging to or coming from another country.","She speaks two foreign languages.","Travel"],
+["friendly","Adjective","A2","Kind and pleasant towards other people.","Our neighbours are very friendly.","Personality"],
+["future","Noun","A2","The time that will come after the present.","I want to travel in the future.","Time"],
+["government","Noun","A2","The group of people who control a country.","The government announced a new plan.","Society"],
+["healthy","Adjective","A2","Being in good physical or mental condition.","Eating fruit is healthy.","Health"],
+["improve","Verb","A2","To become better or make something better.","I want to improve my English.","Education"],
+["information","Noun","A2","Facts about a subject or situation.","I need more information.","Education"],
+["invitation","Noun","A2","A request asking someone to attend an event.","Thank you for the invitation.","Daily life"],
+["journey","Noun","A2","The act of travelling from one place to another.","The journey took three hours.","Travel"],
+["knowledge","Noun","A2","Information and understanding about a subject.","Reading increases your knowledge.","Education"],
+["language","Noun","A2","A system of communication using words.","English is an international language.","Education"],
+["message","Noun","A2","Information sent to someone.","I received your message.","Technology"],
+["neighbour","Noun","A2","A person who lives near you.","My neighbour has a dog.","Home"],
+["opportunity","Noun","A2","A situation in which something good can happen.","This is a great opportunity.","Work"],
+["popular","Adjective","A2","Liked or enjoyed by many people.","Football is popular around the world.","Sports"],
+["prepare","Verb","A2","To make something ready for use or an event.","I prepare breakfast every morning.","Daily life"],
+["remember","Verb","A2","To keep something in your mind or recall it.","Remember to bring your book.","Daily life"],
+["restaurant","Noun","A2","A place where people pay to eat meals.","We had dinner at a restaurant.","Food"],
+["successful","Adjective","A2","Achieving what you wanted to achieve.","She is a successful businesswoman.","Work"],
+["suggest","Verb","A2","To tell someone an idea or plan for consideration.","I suggest taking a taxi.","Communication"],
+["temperature","Noun","A2","A measurement of how hot or cold something is.","The temperature is rising.","Weather"]
+];
+
+// 80-level architecture.
+// Add 50 vocabulary records to each level to activate it.
+const LEVELS = Array.from({length:80},(_,i)=>({
+ id:i+1,
+ cefr:i<10?"A2":i<20?"B1":i<35?"B2":i<50?"C1":"C2",
+ words:i===0?A2:[]
+}));
+
+const STORAGE_KEY="hangman_chalkboard_v2";
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY))||{}}catch(e){}
+let currentLevel=saved.level||1;
+let score=saved.score||0;
+let streak=saved.streak||0;
+let completed=saved.completed||{};
+let index=0;
+let mistakes=0;
+let selected=[];
+let ended=false;
+let current=null;
+
+function save(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify({
+  level:currentLevel,score,streak,completed
+ }));
+}
+
+function stageDone(level){
+ return (completed[level]||[]).length>=50;
+}
+
+function isUnlocked(level){
+ if(level===1)return true;
+ return stageDone(level-1);
+}
+
+function renderLevels(){
+ const list=document.getElementById("levelList");
+ list.innerHTML="";
+ LEVELS.forEach(l=>{
+  const b=document.createElement("button");
+  b.className="level";
+  if(l.id===currentLevel)b.classList.add("active");
+  if(stageDone(l.id))b.classList.add("done");
+  if(!isUnlocked(l.id))b.classList.add("locked");
+  b.textContent=String(l.id).padStart(2,"0");
+  b.disabled=!isUnlocked(l.id)||l.words.length!==50;
+  b.onclick=()=>{currentLevel=l.id;index=0;startWord();};
+  list.appendChild(b);
+ });
+}
+
+function updateStats(){
+ document.getElementById("currentLevel").textContent=
+ String(currentLevel).padStart(2,"0")+" / 80";
+ document.getElementById("score").textContent=score;
+ document.getElementById("streak").textContent=streak;
+ const count=Object.values(completed).reduce((s,a)=>s+a.length,0);
+ document.getElementById("completed").textContent=count+" / 4000";
+ const progress=(completed[currentLevel]||[]).length/50*100;
+ document.getElementById("levelProgress").style.width=progress+"%";
+ document.getElementById("stage").textContent=LEVELS[currentLevel-1].cefr;
+}
+
+function startWord(){
+ const words=LEVELS[currentLevel-1].words;
+ if(words.length!==50){
+  document.getElementById("message").textContent=
+  "This level's vocabulary pack has not been added yet.";
+  return;
+ }
+ index=Math.min(index,49);
+ current=words[index];
+ mistakes=0;selected=[];ended=false;
+ document.getElementById("levelTitle").textContent=
+ "LEVEL "+String(currentLevel).padStart(2,"0")+" · "+current[2];
+ document.getElementById("category").textContent=
+ current[5].toUpperCase()+" · "+current[1].toUpperCase();
+ document.getElementById("hint").textContent=current[3];
+ document.getElementById("example").textContent=
+ "Example: "+current[4];
+ document.getElementById("message").textContent=
+ "Choose a letter to guess the word.";
+ document.getElementById("message").className="message";
+ document.getElementById("person").innerHTML="";
+ document.getElementById("cambridge");
+ renderWord();renderKeyboard();updateStats();renderLevels();
+}
+
+function renderWord(){
+ const box=document.getElementById("word");
+ box.innerHTML="";
+ current[0].toUpperCase().split("").forEach(c=>{
+  const el=document.createElement("div");
+  el.className="letter";
+  el.textContent=selected.includes(c)||ended?c:"";
+  box.appendChild(el);
+ });
+}
+
+function renderKeyboard(){
+ const box=document.getElementById("keyboard");
+ box.innerHTML="";
+ "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(c=>{
+  const b=document.createElement("button");
+  b.className="key";
+  b.textContent=c;
+  b.disabled=ended||selected.includes(c);
+  if(selected.includes(c))
+   b.classList.add(current[0].toUpperCase().includes(c)?"correct":"wrong");
+  b.onclick=()=>guess(c);
+  box.appendChild(b);
+ });
+}
+
+function draw(){
+ const parts=[
+ '<circle cx="135" cy="60" r="18"/>',
+ '<path d="M135 78 V125"/>',
+ '<path d="M135 90 L110 110"/>',
+ '<path d="M135 90 L160 110"/>',
+ '<path d="M135 125 L112 160"/>',
+ '<path d="M135 125 L158 160"/>'
+ ];
+ document.getElementById("person").innerHTML=
+ parts.slice(0,mistakes).join("");
+}
+
+function guess(c){
+ if(ended||selected.includes(c))return;
+ selected.push(c);
+ if(!current[0].toUpperCase().includes(c))mistakes++;
+ draw();renderWord();renderKeyboard();
+ const won=[...current[0].toUpperCase()].every(c=>selected.includes(c));
+ if(won){
+  ended=true;score+=10;streak++;
+  const arr=completed[currentLevel]||[];
+  if(!arr.includes(index))arr.push(index);
+  completed[currentLevel]=arr;
+  document.getElementById("message").textContent="Excellent! Word completed.";
+  document.getElementById("message").className="message success";
+  renderWord();renderKeyboard();save();renderLevels();
+ }else if(mistakes>=6){
+  ended=true;streak=0;
+  document.getElementById("message").textContent=
+  "Game over! Answer: "+current[0].toUpperCase();
+  document.getElementById("message").className="message failure";
+  renderWord();renderKeyboard();
+ }
+ updateStats();save();
+}
+
+function nextWord(){
+ if(!ended){
+  document.getElementById("message").textContent=
+  "Finish this word before continuing.";
+  return;
+ }
+ if(index<49){
+  index++;
+  startWord();
+ }else if(stageDone(currentLevel)){
+  if(currentLevel<80){
+   currentLevel++;index=0;startWord();
+  }else{
+   document.getElementById("message").textContent=
+   "Congratulations! All levels completed.";
+  }
+ }else{
+  document.getElementById("message").textContent=
+  "Complete all 50 words to finish this level.";
+ }
+}
+
+function restartWord(){startWord()}
+
+document.addEventListener("keydown",e=>{
+ const c=e.key.toUpperCase();
+ if(c.length===1&&"ABCDEFGHIJKLMNOPQRSTUVWXYZ".includes(c))guess(c);
+});
+
+renderLevels();
+startWord();
+</script>
+</body>
+</html>

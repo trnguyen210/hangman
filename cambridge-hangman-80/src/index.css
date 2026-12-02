@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html, body {
+    background-color: #101b18;
+    color: #f4f6ed;
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.chalkboard-surface {
+  background-color: #17362e;
+  background-image:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.045), transparent 52%),
+    radial-gradient(circle at 78% 82%, rgba(7, 27, 21, 0.45), transparent 58%);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.55),
+    inset 0 0 42px rgba(7, 27, 21, 0.85);
+}
+
+.walnut-frame {
+  border-color: #795033;
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 232, 204, 0.18),
+    inset 0 -2px 0 rgba(36, 20, 10, 0.65);
+}
+
+.chalk-stroke {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 0;
+  animation: chalk-draw 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes chalk-draw {
+  from {
+    stroke-dashoffset: 240;
+    opacity: 0.4;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Custom subtle chalkboard scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(16, 27, 24, 0.35);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(155, 214, 170, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(155, 214, 170, 0.45);
+}

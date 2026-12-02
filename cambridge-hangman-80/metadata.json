@@ -1,0 +1,6 @@
+{
+  "name": "Cambridge Hangman 80",
+  "description": "Offline-ready English vocabulary Hangman challenge with 1,600 Cambridge CEFR (A2-C2) words across 80 levels, auto-saved progress, and Android APK/PWA packaging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
